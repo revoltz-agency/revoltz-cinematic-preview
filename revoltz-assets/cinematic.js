@@ -1414,6 +1414,23 @@ function render() {
   }
 }
 
+// Check once before replacing the HTML opening. A clear-only frame is dark
+// blue, not necessarily black. Allow small differences from shader grain.
+function hasVisibleScene(gl) {
+  if (gl.isContextLost() || !gl.drawingBufferWidth || !gl.drawingBufferHeight) return false;
+  const pixel = new Uint8Array(4);
+  const center = new Uint8Array(4);
+  function sample(x, y, out) {
+    gl.readPixels(Math.floor(gl.drawingBufferWidth * x), Math.floor(gl.drawingBufferHeight * y),
+      1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
+  }
+  sample(.5, .5, center);
+  return [[.25,.35], [.75,.65], [.5,.2], [.5,.8]].some(([x, y]) => {
+    sample(x, y, pixel);
+    return !gl.isContextLost() && [0, 1, 2].some(i => Math.abs(pixel[i] - center[i]) > 6);
+  });
+}
+
 function frame(now) {
   if (!running) return;
   applyResize();
@@ -1460,16 +1477,7 @@ function frame(now) {
   updateWorld(dt);
   render();
   if (!revealed) {
-    // A failed shader can leave a blank canvas without throwing. Sample only
-    // at startup, before replacing the HTML opening and cancelling the watchdog.
-    const gl = renderer.getContext();
-    const pixel = new Uint8Array(4);
-    const visible = [.5, .25, .75].some(x => {
-      gl.readPixels(Math.floor(gl.drawingBufferWidth * x), Math.floor(gl.drawingBufferHeight / 2),
-        1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
-      return Math.max(pixel[0], pixel[1], pixel[2]) > 3;
-    });
-    if (!visible || gl.isContextLost()) return fallback(new Error('Blank WebGL frame'));
+    if (!hasVisibleScene(renderer.getContext())) return fallback(new Error('Blank WebGL frame'));
     addAtriumDust();
     revealed = true;
     document.body.classList.add('scene-rendered', 'wordmark-live', 'wordmark-ready');
