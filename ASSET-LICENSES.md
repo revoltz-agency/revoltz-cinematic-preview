@@ -8,4 +8,10 @@ The repository-authored `assets/preview.jpg` and `assets/preview.webm` document 
 
 ## Included third-party assets
 
-- Fragment Mono, Instrument Serif, Newsreader, Lexend, and Onest font software: SIL Open Fon
+- Fragment Mono, Instrument Serif, Newsreader, Lexend, and Onest font software: SIL Open Font License 1.1. See FONT-LICENSES.md.
+
+## Elevator tour
+
+- Motion 15.0.3, MIT, https://github.com/motiondivision/motion. Local ESM bundle of the animate export from motion/mini. Notices for Motion, Framer Motion, motion-dom and motion-utils are in revoltz-assets/MOTION-LICENSE.txt.
+- Existing Three.js, MIT, https://github.com/mrdoob/three.js (notice in three.min.js). Existing Lenis, MIT, https://github.com/darkroomengineering/lenis (LENIS-LICENSE.txt).
+- The fallback uses lobby.webp, a WebP compression of the repository's existing Revoltz og-image.jpg, cropped in CSS. No new third-party photography, fonts, audio or icons.

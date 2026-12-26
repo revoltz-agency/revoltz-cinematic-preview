@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Revoltz - QR menus, clinic booking, websites and AI tools</title>
 <meta name="description" content="Revoltz builds premium websites, DineTap, ClinicTap and AI automation for businesses.">
+<link rel="preload" as="image" href="revoltz-assets/lobby.webp" fetchpriority="high">
 <link rel="canonical" href="https://revoltz.cc/">
 <meta property="og:title" content="Revoltz — Premium websites, DineTap, ClinicTap and AI automation for businesses.">
 <meta property="og:description" content="Premium websites, DineTap, ClinicTap and AI automation for businesses.">
@@ -1245,6 +1246,8 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
 .showcase-frame::after{z-index:2}
 .showcase:is(:hover,:focus-within,.previewing) .showcase-image{transform:scale(1.045)}
 </style>
+<link rel="stylesheet" href="revoltz-assets/tour.css">
+<script defer src="revoltz-assets/tour.js"></script>
 </head>
 <body data-layout-hero="b" data-layout-story="b" data-layout-gallery="b"
       data-layout-curriculum="b" data-layout-closing="b" data-layout-footer="b">
@@ -1259,6 +1262,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
 <button type="button" id="ambience-toggle" aria-label="Toggle sound" aria-pressed="false">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="sound-off" d="m16 9 5 6m0-6-5 6"/></svg>
 </button>
+<nav id="lift" aria-label="Elevator"><button aria-expanded="false" aria-controls="stops">00 / Lobby</button><div id="stops" hidden><a href="#top">00 / Lobby</a><a href="#gate">01 / DineTap</a><a href="#how-it-works">02 / ClinicTap</a><a href="#portfolio">03 / Work</a><a href="#eternity">04 / Rooftop</a><a href="#faq">05 / Directory</a><a href="#walkin">06 / Front Desk</a></div></nav>
 <div id="floor-indicator" class="is-ready" aria-live="polite" aria-atomic="true"><span>00 / ENTRANCE</span></div>
 
 <!-- ============================================================ preloader -->
@@ -1339,6 +1343,13 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
     <div class="floor-links" data-rv="up">
       <a class="arrowlink" href="https://dinetap.revoltz.cc/customer.html?restaurant=cafe-chaska&table=T01" target="_blank" rel="noopener">See it live — Cafe Chaska demo <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a>
     </div>
+  <div class="lab">
+<h3>Table 01 · Ordering demo</h3>
+<div class="row"><button id="scan"><i aria-hidden="true"></i> Scan table QR</button><button id="dish" disabled>+ Masala dosa</button><button id="send" disabled>Send cart (0)</button></div>
+<output id="ticket">Scan to open the sample menu.</output>
+<hr><h3>What would 20% commission cost?</h3>
+<div class="row"><label>Orders per day<input id="orders" type="number" min="0" max="100000" value="40"></label><label>Average bill (Rs)<input id="bill" type="number" min="0" max="1000000" step=".01" value="250"></label></div>
+<output id="saving"></output>Gross commission avoided over 30 days, before subscription fees.</div>
   </div>
 </section>
 
@@ -1346,7 +1357,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
 <section class="sec story-section" id="how-it-works" data-cam="3" aria-labelledby="steps-title">
   <div class="story-panel">
     <p class="chapter-label" data-rv="fade">Floor 02 / ClinicTap</p>
-    <h2 id="steps-title" class="display h-sec" data-rv="up">Let patients book appointments online.</h2>
+    <h2 id="steps-title" class="display h-sec" data-rv="up">Let patients request appointments online.</h2>
     <p class="story-lead" data-rv="up">Patients review services and fees, choose a doctor and request a time online. The clinic confirms the appointment after staff review the request.</p>
     <ol class="story-steps">
       <li data-rv="up"><h3>Reception and services</h3><p>Patients open the booking link and see services, fees and open times.</p></li>
@@ -1355,6 +1366,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
     </ol>
     <a class="sales-button" href="https://clinictap.onrender.com/b/smilecare" target="_blank" rel="noopener" data-rv="up"><span class="press-inner">See it live — sample booking page <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
     <p class="floor-status">Early access — Rs 799/month per clinic.</p>
+  <div class="lab"><h3>Reception · Queue demo</h3><div class="row"><label>Doctor<select id="doctor"><option>Doctor A</option><option>Doctor B</option></select></label><label>Time<select id="slot"><option>10:30 am</option><option>11:00 am</option></select></label><button id="book">Get token</button><button id="next" disabled>Call next</button></div><output id="queue">Now serving 07</output></div>
   </div>
 </section>
 
@@ -1365,18 +1377,19 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
   <div class="portfolio-head"><h2 id="portfolio-title" class="display h-sec" data-rv="up">Walk through the work.</h2><p class="body-lg" data-rv="up">Two work samples from Revoltz, plus an open space for the next business we build for.</p></div>
   <div class="portfolio-grid">
     <article class="portfolio-item showcase" data-rv="up" data-view="0">
-      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-revoltz-site.jpg" width="1672" height="941" alt="Cover view of the Revoltz cinematic website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the Revoltz site floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
+      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-revoltz-site.jpg" width="1672" height="941" alt="Cover view of the Revoltz cinematic website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview floor — Revoltz site" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
       <div class="showcase-content"><span class="status">work sample</span><h3>This Revoltz site</h3><p>The cinematic 3D site you are exploring.</p><a href="#top" data-cursor>Replay the tour <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="2">
-      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-previous-site.jpg" width="1672" height="941" alt="Cover view of Revoltz's previous website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the previous Revoltz website floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
+      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-previous-site.jpg" width="1672" height="941" alt="Cover view of Revoltz's previous website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview floor — previous Revoltz website" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
       <div class="showcase-content"><span class="status">previous Revoltz work</span><h3>Our previous website</h3><p>Revoltz's earlier website, built before this cinematic tour.</p><a href="https://revoltz-agency.github.io/revoltz-legacy/" target="_blank" rel="noopener" data-cursor>View our previous website <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="1">
-      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the future client website floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
+      <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview floor — future client website" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
       <div class="showcase-content"><span class="status">future work sample</span><h3>Your website here</h3><p>A considered digital home for the next business we build with.</p><a href="#walkin" data-cursor>Start a website conversation <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
   </div>
+  <div class="lab"><h3>Website studio · Pick a style</h3><div class="row" id="styles"><button aria-pressed="true">Minimal</button><button aria-pressed="false">Bold</button><button aria-pressed="false">Warm</button><button aria-pressed="false">Dark premium</button></div><div id="sample"><small>CAFÉ / MENU</small><strong>Freshly brewed.</strong>Explore the coffee bar ↗</div></div>
   </div>
 </section>
 
@@ -1394,12 +1407,13 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
   <div class="eyebrow" data-rv="fade">Floor 04 / Rooftop — Pricing</div>
   <h2 class="display" data-rv="up">The rooftop view.</h2>
   <div class="pricing-scene" data-rv="up">
-    <div><span>01 / DineTap</span><strong>Rs 999</strong><small>per month · zero commission on orders</small><p>Rs 4,999 / 6 months · Rs 8,999 / year<br>One month free. No automatic charges.</p></div>
-    <div><span>02 / ClinicTap</span><strong>Rs 799</strong><small>per month per clinic · early access</small><p>Clinic appointment booking</p></div>
-    <div><span>03 / WEBSITES</span><strong>₹4,999</strong><small>one-time build</small><p>Optional care plan ₹399/month</p></div>
-    <div><span>04 / AI AUTOMATION</span><strong>Custom</strong><small>Price depends on the work</small><p>Custom quote for AI tools and automation</p></div>
+    <div><span>01 / DineTap</span><strong>Rs 999</strong><small>per month · zero commission on orders</small><p>Rs 4,999 / 6 months · Rs 8,999 / year<br>One month free. No automatic charges.</p><a href="https://wa.me/917709921427?text=Tell%20me%20about%20DineTap">WhatsApp ↗</a></div>
+    <div><span>02 / ClinicTap</span><strong>Rs 799</strong><small>per month per clinic · early access</small><p>14-day free trial · Free setup</p><a href="https://wa.me/917709921427?text=Tell%20me%20about%20ClinicTap">WhatsApp ↗</a></div>
+    <div><span>03 / WEBSITES</span><strong>FREE</strong><small>website build</small><p>Rs 499/month maintenance</p><a href="https://wa.me/917709921427?text=Tell%20me%20about%20Websites">WhatsApp ↗</a></div>
+    <div><span>04 / AI AUTOMATION</span><strong>Custom</strong><small>Price depends on the work</small><p>Custom quote for AI tools and automation</p><a href="https://wa.me/917709921427?text=Tell%20me%20about%20AI%20Automation">WhatsApp ↗</a></div>
+  <div class="pack"><span>EXTRA / 3D Reel Pack</span><strong>Rs 999</strong><small>one-time</small><a href="https://pack.revoltz.cc">View pack ↗</a><a href="https://wa.me/917709921427?text=Tell%20me%20about%20the%203D%20Reel%20Pack">WhatsApp ↗</a></div>
   </div>
-  <p class="pricing-note" data-rv="fade">Founding offer: 50% off setup for the first 5 customers.</p>
+  <p class="pricing-note" data-rv="fade">Website build included free with monthly maintenance.</p>
   <a class="cta primary-cta" data-wa href="https://wa.me/917709921427" data-rv="fade" data-cursor><span class="magnetic-inner">Talk on WhatsApp <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
   </div>
 </section>
@@ -1414,7 +1428,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
       <details><summary><span class="press-inner">Does DineTap charge commission?</span></summary><p>There is zero commission on orders. Try it free for one month, with no automatic charges.</p></details>
       <details><summary><span class="press-inner">What does DineTap include?</span></summary><p>A QR menu, ordering from a phone at the table, and an order ticket for the kitchen.</p></details>
       <details><summary><span class="press-inner">What is ClinicTap?</span></summary><p>ClinicTap is in early access at Rs 799 per month per clinic. Patients can see services and fees, choose a doctor and request a time. The clinic confirms the slot.</p></details>
-      <details><summary><span class="press-inner">How much is a custom website?</span></summary><p>₹4,999 for a one-time build, with an optional ₹399/month care plan.</p></details>
+      <details><summary><span class="press-inner">How much is a custom website?</span></summary><p>FREE website build + Rs 499/month maintenance.</p></details>
     </div>
   </div>
 </section>
@@ -1559,137 +1573,41 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   const status = document.getElementById('ambience-status');
   const audio = document.getElementById('ambience-audio');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let context, gain, mediaSource, started = false, starting = false, muted = true, stopped = false, attempt = 0;
-  let ignoreNextToggle = false;
-  const interactionEvents = ['pointerdown', 'touchend', 'click', 'keydown'];
+  let context, gain, playing = false;
   function syncUi() {
-    if (stopped) return;
-    const running = !context || context.state === 'running';
-    const audible = started && !muted && running;
-    toggle.setAttribute('aria-pressed', String(audible));
-    status.textContent = '';
+    toggle.setAttribute('aria-pressed', String(playing));
+    status.textContent = playing ? 'Sound on' : 'Sound off';
   }
-  function level(seconds) {
-    if (!gain || !context) return;
-    const now = context.currentTime;
-    gain.gain.cancelScheduledValues(now);
-    gain.gain.setValueAtTime(gain.gain.value, now);
-    gain.gain.linearRampToValueAtTime(muted ? 0 : .46, now + seconds);
-    syncUi();
-  }
-  function fadeElement(seconds) {
-    const start = performance.now();
-    const step = now => {
-      audio.volume = Math.min(1, (now - start) / (seconds * 1000)) * .46;
-      if (audio.volume < .46) requestAnimationFrame(step);
-    };
-    audio.volume = 0;
-    requestAnimationFrame(step);
-  }
-  function showUnavailable() {
-    stopped = true;
-    toggle.hidden = true;
-    status.hidden = false;
-    status.textContent = 'Audio unavailable';
-    try { audio.pause(); audio.muted = true; } catch {}
-    if (context) { context.onstatechange = null; context.close().catch(() => {}); }
-  }
-  function keepAudioRetryable() {
-    starting = false;
-    muted = true;
-    audio.muted = true;
-    if (context && gain) gain.gain.value = 0;
-    syncUi();
-  }
-  function removeFirstInteractionListeners() {
-    interactionEvents.forEach(name => document.removeEventListener(name, onFirstInteraction, true));
-  }
-  function unmuteAndFade() {
-    if (stopped) return;
-    muted = false;
-    audio.muted = false;
-    if (context) {
-      try { Promise.resolve(context.resume()).catch(() => {}); } catch {}
-      try {
-        // Keep play() directly inside the trusted gesture for iOS Safari.
-        const playing = audio.play();
-        Promise.resolve(playing).then(() => { level(.9); removeFirstInteractionListeners(); }, keepAudioRetryable).catch(keepAudioRetryable);
-      } catch { keepAudioRetryable(); }
-    } else {
-      try {
-        const playing = audio.play();
-        Promise.resolve(playing).then(() => { fadeElement(.9); syncUi(); removeFirstInteractionListeners(); }, keepAudioRetryable).catch(keepAudioRetryable);
-      } catch { keepAudioRetryable(); }
-    }
-    syncUi();
-  }
-  function startAmbience(fromGesture = false, mutedPass = false) {
-    if (stopped || started || (starting && !fromGesture)) return;
-    if (starting && fromGesture) { attempt++; starting = false; }
-    const thisAttempt = ++attempt;
-    starting = true;
-    status.hidden = true;
-    if (fromGesture && context && mediaSource) {
-      started = true;
-      starting = false;
-      context.onstatechange = syncUi;
-      unmuteAndFade();
-      return;
-    }
+  async function toggleSound() {
+    toggle.disabled = true;
     try {
-      audio.loop = true;
-      muted = mutedPass;
-      audio.muted = mutedPass;
-      audio.volume = fromGesture || mutedPass ? 0 : 1;
-      if (AudioContextCtor) {
-        if (!context || !mediaSource) {
+      if (playing) {
+        audio.pause();
+        playing = false;
+      } else {
+        if (AudioContextCtor && !context) {
           context = new AudioContextCtor();
           gain = context.createGain();
+          gain.gain.value = 0;
           gain.connect(context.destination);
-          mediaSource = context.createMediaElementSource(audio);
-          mediaSource.connect(gain);
+          context.createMediaElementSource(audio).connect(gain);
         }
-        gain.gain.value = fromGesture || mutedPass ? 0 : .46;
-        // Resume may be blocked outside a gesture; the first interaction retries it.
-        try { Promise.resolve(context.resume()).catch(() => {}); } catch {}
+        if (!context) audio.volume = .46;
+        await Promise.all([context?.resume(), audio.play()]);
+        if (gain) gain.gain.linearRampToValueAtTime(.46, context.currentTime + .9);
+        playing = true;
       }
-      // This play() is intentionally synchronous here; muted autoplay is allowed to try on load,
-      // while a gesture call remains eligible for iOS Safari when muted autoplay is blocked.
-      const playing = audio.play();
-      Promise.resolve(playing).then(() => {
-        if (thisAttempt !== attempt) return;
-        started = true;
-        starting = false;
-        if (context) context.onstatechange = syncUi;
-        if (fromGesture) {
-          if (context) level(.9); else fadeElement(.9);
-          syncUi();
-          removeFirstInteractionListeners();
-        } else syncUi();
-      }, () => {
-        if (thisAttempt !== attempt) return;
-        starting = false;
-        if (fromGesture) keepAudioRetryable();
-        else if (!mutedPass) { starting = false; startAmbience(false, true); }
-        else showUnavailable();
-      }).catch(showUnavailable);
+      syncUi();
     } catch {
-      if (thisAttempt !== attempt) return;
-      starting = false;
-      if (fromGesture) keepAudioRetryable();
-      else if (!mutedPass) startAmbience(false, true);
-      else showUnavailable();
+      audio.pause();
+      toggle.hidden = true;
+      status.hidden = false;
+      status.textContent = 'audio unavailable';
+    } finally {
+      toggle.disabled = false;
     }
   }
-  function onFirstInteraction(event) {
-    if (event.target?.closest?.('#ambience-toggle')) ignoreNextToggle = true;
-    if (started) unmuteAndFade();
-    else startAmbience(true);
-  }
-  function wireFirstInteraction() {
-    interactionEvents.forEach(name => document.addEventListener(name, onFirstInteraction, { passive: name !== 'keydown', capture: true }));
-  }
-  if (reduced || new URLSearchParams(location.search).get('nogl') === '1') {
+  if (reduced || window.navigator?.deviceMemory < 4 || window.navigator?.connection?.saveData || new URLSearchParams(location.search).get('nogl') === '1') {
     toggle.hidden = true;
     status.hidden = true;
     audio.muted = true;
@@ -1697,17 +1615,17 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     fail();
     return;
   }
-  toggle.addEventListener('click', () => {
-    if (ignoreNextToggle) { ignoreNextToggle = false; return; }
-    if (!started) { startAmbience(true); return; }
-    muted = !muted;
-    if (muted) { audio.muted = true; if (context) level(.3); else audio.volume = 0; syncUi(); return; }
-    unmuteAndFade();
-  });
-  wireFirstInteraction();
-  startAmbience();
+  toggle.addEventListener('click', toggleSound);
   // Leave a full rendering opportunity for the poster and opening copy.
   requestAnimationFrame(() => requestAnimationFrame(() => {
+    // Reuse the scene canvas so the capability check never creates a second context.
+    const canvas = document.getElementById('gl');
+    try {
+      const gl = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true, alpha: false, antialias: true });
+      if (!gl) return fail();
+      const debug = gl.getExtension('WEBGL_debug_renderer_info');
+      if (debug && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL))) return fail();
+    } catch { return fail(); }
     const runtime = document.createElement('script');
     runtime.src = 'revoltz-assets/three.min.js';
     const watchdog = setTimeout(() => {
@@ -1733,7 +1651,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
 <script>
 (() => {
   const nav = document.getElementById('nav');
-  const targetIds = new Set(['top','what-we-do','gate','portfolio','faq','walkin','eternity','pathways','lessons']);
+  const targetIds = new Set(['top','what-we-do','gate','how-it-works','ai-automation','portfolio','faq','walkin','eternity','pathways','lessons']);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   const makeScroller = () => !document.documentElement.classList.contains('no-webgl') && !motion.matches && !touch && window.Lenis ? new window.Lenis({autoRaf:false,anchors:true,duration:1.08,lerp:0,smoothWheel:true,syncTouch:false,touchMultiplier:1}) : null;
@@ -1787,78 +1705,6 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   }, { passive: true });
   addEventListener('resize', () => { measureHeader(); }, { passive: true });
   measureHeader();
-})();
-</script>
-<script>
-(() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const flow = document.querySelector('[data-dinetap-tools] .dinetap-flow');
-  const countTarget = document.querySelector('[data-dinetap-tools] [data-countup]');
-  const typeTarget = document.querySelector('[data-typewriter]');
-  let flowInView = false, vivusReady = false, vivusFailed = false, flowDone = false;
-  let countInView = false, countReady = false, countFailed = false, countDone = false;
-  let started = false;
-
-  const loadAsync = (src, integrity, done) => {
-    const script = document.createElement('script');
-    script.src = src; script.async = true; script.integrity = integrity; script.crossOrigin = 'anonymous';
-    script.onload = () => done(true);
-    script.onerror = () => done(false);
-    document.head.appendChild(script);
-  };
-  const staticType = () => { if (typeTarget) typeTarget.textContent = 'Front desk online'; };
-  const drawFlow = () => {
-    if (!flow || flowDone || !flowInView) return;
-    if (reduce.matches || vivusFailed) { flowDone = true; return; }
-    if (!vivusReady) return;
-    flowDone = true;
-    try { new Vivus(flow, {type:'oneByOne', duration:60, start:'autostart'}); }
-    catch { /* the inline SVG is already a complete fallback */ }
-  };
-  const finishCount = () => {
-    if (!countTarget || countDone || !countInView) return;
-    if (reduce.matches || countFailed) { countTarget.textContent = '0'; countDone = true; return; }
-    if (!countReady) return;
-    countDone = true;
-    const CountUpCtor = window.countUp?.CountUp || window.CountUp;
-    if (!CountUpCtor) { countTarget.textContent = '0'; return; }
-    try {
-      countTarget.textContent = '100';
-      const counter = new CountUpCtor(countTarget, 0, {startVal:100, duration:.9, useEasing:true});
-      if (counter.error) throw counter.error;
-      counter.start();
-    } catch { countTarget.textContent = '0'; }
-  };
-  const initTypewriter = () => {
-    if (!typeTarget || reduce.matches || !window.Typewriter) { staticType(); return; }
-    try {
-      typeTarget.textContent = '';
-      new window.Typewriter(typeTarget, {loop:false, delay:52}).typeString('Front desk online').start();
-    } catch { staticType(); }
-  };
-  const observe = () => {
-    if (!('IntersectionObserver' in window)) {
-      flowInView = countInView = true; drawFlow(); finishCount(); return;
-    }
-    if (flow) new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) { flowInView = true; drawFlow(); }
-    }, {rootMargin:'0px 0px -12% 0px', threshold:.2}).observe(flow);
-    if (countTarget) new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) { countInView = true; finishCount(); }
-    }, {rootMargin:'0px 0px -12% 0px', threshold:.45}).observe(countTarget);
-  };
-  const startEnhancements = () => {
-    if (started) return;
-    started = true;
-    observe();
-    if (reduce.matches) { staticType(); return; }
-    loadAsync('https://cdn.jsdelivr.net/npm/vivus@0.4.6/dist/vivus.min.js', 'sha384-H2/JUQ2ozWNVrMrubXyimhDIGYpdzhYNhsR90WosBU5Iq1GilD0bTJ0+5jgXW+zq', ok => { vivusReady = ok; vivusFailed = !ok; drawFlow(); });
-    loadAsync('https://cdn.jsdelivr.net/npm/countup.js@2.9.0/dist/countUp.umd.js', 'sha384-cZn+k4IHBZGsuT+b6toxynBSqLie8V/r2I1Zd6sKhpMw730McyK/W8zU4zOYEmb2', ok => { countReady = ok; countFailed = !ok; finishCount(); });
-    loadAsync('https://unpkg.com/typewriter-effect@3.3.0/dist/core.js', 'sha384-TFyJw8rxGwCfcx5JvDJt8yIBHHp0BkEAEA8cKUNJMX6we9f4SVz8em1APGzsYNbI', ok => { if (ok) initTypewriter(); else staticType(); });
-  };
-  document.addEventListener('revoltz-rendered', () => requestAnimationFrame(startEnhancements), {once:true});
-  document.addEventListener('revoltz-static', () => requestAnimationFrame(startEnhancements), {once:true});
-  if (document.documentElement.classList.contains('no-webgl')) requestAnimationFrame(startEnhancements);
 })();
 </script>
 <script>

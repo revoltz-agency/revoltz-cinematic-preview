@@ -621,6 +621,11 @@ const CAM = [
   })
 ];
 const RIG = { prog: 0, smooth: 0, mx: 0, my: 0, tmx: 0, tmy: 0, intro: 0, focus: -1, focusAmt: 0 };
+document.getElementById("hero").addEventListener("touchmove", ({touches:[point]}) => {
+  if (!point || REDUCE) return;
+  RIG.tmx = 2 * point.clientX / vpW() - 1;
+  RIG.tmy = 1 - 2 * point.clientY / vpH();
+}, {passive:true});
 let tmpCam, entrancePath, entranceLook;
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _d = new THREE.Vector3();
 const floorPoint = new THREE.Vector3();
@@ -726,7 +731,7 @@ function layoutWord() {
   const height = Math.tan(THREE.MathUtils.degToRad(tmpCam.fov/2)) * distance;
   const width = height * tmpCam.aspect;
   const scale = width * 2 * (mobile > .25 ? .74 : .69) / WORD.ink.w;
-  const baseline = new THREE.Vector3(-WORD.ink.cx*scale,-height*(mobile > .25 ? .63 : .66),-distance);
+  const baseline = new THREE.Vector3(-WORD.ink.cx*scale,-height * clamp(.72 - 430 / vpH(), -.1, .28),-distance);
   baseline.x -= width * mobile * .035;
   WORD.group.scale.setScalar(scale);
   WORD.group.quaternion.copy(tmpCam.quaternion);
@@ -838,37 +843,6 @@ function splitHeadingWords() {
   });
 }
 
-let heroSplit = null;
-function loadHeroHeadlineSplit() {
-  const headline = $('#hero-tagline');
-  if (REDUCE || !headline || !headline.textContent.trim()) return;
-  const phrase = headline.textContent.replace(/\s+/g, ' ').trim();
-  headline.setAttribute('aria-label', phrase);
-  const script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/npm/split-type@0.3.4/umd/index.min.js';
-  script.async = true;
-  const keepHeadlineVisible = () => { headline.style.opacity = '1'; };
-  script.onload = () => {
-    if (REDUCE || !window.SplitType) { keepHeadlineVisible(); return; }
-    try {
-      heroSplit = new window.SplitType(headline, {types:'words'});
-      headline.setAttribute('aria-label', phrase);
-      headline.querySelectorAll('.word').forEach((word, index) => {
-        word.animate([
-          {opacity:.4, transform:'translateY(8px)'},
-          {opacity:1, transform:'translateY(0)'}
-        ], {duration:300, delay:index * 35, easing:'ease-out', fill:'both'});
-      });
-    } catch { keepHeadlineVisible(); }
-  };
-  script.onerror = keepHeadlineVisible;
-  document.head.appendChild(script);
-  const reduceQuery = matchMedia('(prefers-reduced-motion: reduce)');
-  reduceQuery.addEventListener('change', event => {
-    if (!event.matches || !heroSplit) return;
-    heroSplit.revert(); heroSplit = null; keepHeadlineVisible();
-  }, {once:true});
-}
 
 /* Foreground PNGs are section-owned until their chapter is called. At that
    point the active stage becomes a fixed lower viewport plane; its predecessor
@@ -1484,7 +1458,6 @@ function frame(now) {
     document.dispatchEvent(new Event('revoltz-rendered'));
     preEl.classList.add('done');
     clearTimeout(watchdog);
-    requestAnimationFrame(loadHeroHeadlineSplit);
   }
   queue();
 }
@@ -1528,8 +1501,8 @@ function buildCityLights() {
      clear colour so the far wall dissolves into the same night. */
   scene.fog = new THREE.Fog(0x071018, LOW ? 19 : 26, LOW ? 168 : 210);
   scene.background = new THREE.Color(0x071018);
-  scene.add(new THREE.HemisphereLight(0x9cc7ce, 0x24150e, .96));
-  const key = new THREE.DirectionalLight(0xb0d4dc, 1.55);
+  scene.add(new THREE.HemisphereLight(0x81c2c5, 0x24150e, .78));
+  const key = new THREE.DirectionalLight(0x93d9db, 1.32);
   key.position.set(-14, 30, 18); key.target.position.set(0, 10, -30);
   scene.add(key.target); scene.add(key); WORLD.key = key;
   if (WANT_SHADOW) { key.castShadow = true; key.shadow.mapSize.set(LOW ? 512 : 1024, LOW ? 512 : 1024);
@@ -1789,7 +1762,7 @@ function buildFloor(frame, index, stone, steel, threshold, rear) {
   const floorWash = new THREE.MeshStandardMaterial({color:0x879b94,map:WORLD.floorMap,emissive:0x70472e,emissiveIntensity:.42,roughness:.76});
   const qrMaterial = index === 1 ? makeQrMaterial() : null;
   WORLD.floorLights.push([warm,screen,floorWash]);
-  const ceilingGlow = new THREE.PointLight(index % 2 ? 0xffbd78 : 0xffd09a, LOW ? .86 : 1.18, LOW ? 13 : 17, 2);
+  const ceilingGlow = new THREE.PointLight(index % 2 ? 0xffbd78 : 0xffd09a, LOW ? 1.3 : 2.2, LOW ? 13 : 17, 2);
   ceilingGlow.position.set(index % 2 ? -2.6 : 2.6, y + 5.2, -30.4);
   room.add(ceilingGlow); WORLD.roomLights.push(ceilingGlow);
   boxes.add(warm,20.0,.035,18.2,3.15,y+6.15,-32.18);

@@ -1,0 +1,371 @@
+.skip-link {
+  position: fixed;
+  top: 0;
+  background: #071018;
+  z-index: 100;
+}
+.skip-link:not(:focus) {
+  translate: 0 -110%;
+}
+#floor-indicator,
+.hero-scroll-hint {
+  display: none;
+}
+#lift {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 80;
+  color: #eff8ed;
+  font:
+    13px/1.4 "Fragment Mono",
+    monospace;
+}
+#lift button,
+#stops,
+.lab button,
+.lab input,
+.lab select {
+  border: 1px solid #628078;
+  border-radius: 10px;
+  background: #09171d;
+  color: inherit;
+  min-height: 46px;
+  padding: 0 14px;
+}
+#lift button:before {
+  content: "↕";
+  color: #c4f078;
+  margin-right: 12px;
+}
+#stops {
+  position: absolute;
+  bottom: 54px;
+  width: 206px;
+  padding: 8px;
+  box-shadow: 0 16px 48px #0009;
+  max-height: 70svh;
+  overflow: auto;
+}
+#stops a {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  border-radius: 6px;
+}
+#stops a:is(:hover, [aria-current]),
+.lab button:is(:hover:enabled, [aria-pressed="true"]),
+.hero .opening-scroll {
+  background: #c4f078;
+  color: #09171d;
+}
+.page :is(a, button, summary, input, select),
+#stops a {
+  min-height: 44px;
+  min-width: 44px;
+}
+.page :is(p, input, select, textarea, label),
+.lab,
+.lab button,
+.pricing-scene small {
+  font-size: max(16px, 1rem);
+}
+.page a:not(.brand):not(.nav-link) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+:focus-visible {
+  outline: 3px solid #ffce80 !important;
+  outline-offset: 3px;
+}
+.hero .opening-overlay {
+  position: relative;
+  z-index: 3;
+  margin-bottom: 5svh;
+  background: linear-gradient(transparent, #040a10c9);
+}
+.hero .opening-scroll {
+  padding: 0 22px;
+  border-radius: 26px;
+  text-shadow: none;
+}
+.hero .opening-scroll span {
+  color: inherit;
+}
+.static-opening {
+  inset: 5% 0 36%;
+}
+.static-opening strong {
+  font-size: min(16vw, 16vh);
+}
+.static-opening nav {
+  padding-block: 3px;
+  border: 1px solid #556b6e;
+}
+#ambience-status:not([hidden]) {
+  bottom: 14px;
+  right: 10px;
+  font-size: 10px;
+  pointer-events: none;
+}
+#ambience-toggle {
+  bottom: 12px;
+  right: 12px;
+}
+.lab {
+  grid-column: 1/-1;
+  position: relative;
+  z-index: 3;
+  text-align: left;
+  width: 100%;
+  margin-top: 24px;
+  border: 1px solid #425954;
+  border-radius: 14px;
+  padding: clamp(16px, 2vw, 28px);
+  background: linear-gradient(125deg, #172c32, #081219);
+  color: #deebe6;
+  line-height: 1.5;
+}
+.lab h3 {
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: white;
+  margin-bottom: 14px;
+}
+.lab .row,
+.pricing-scene .pack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+}
+.lab label {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.lab input,
+.lab select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.lab output {
+  display: block;
+  color: #c4f078;
+  margin: 16px 0 4px;
+}
+.lab hr {
+  border: 0;
+  border-top: 1px solid #425954;
+  margin: 24px 0;
+}
+.lab button,
+.pricing-scene > div {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.lab button {
+  cursor: pointer;
+}
+.lab button:disabled {
+  opacity: 0.65;
+}
+#scan i {
+  display: inline-block;
+  vertical-align: middle;
+  width: 22px;
+  height: 22px;
+  margin-right: 12px;
+  background: repeating-conic-gradient(currentColor 0 25%, transparent 0 50%)
+    0/7px 7px;
+  border: 2px solid;
+}
+#sample {
+  margin-top: 16px;
+  background: #edf2ec;
+  color: #14242a;
+  padding: 24px;
+  border-radius: 8px;
+  font-family: system-ui;
+  view-transition-name: studio;
+}
+#sample strong {
+  display: block;
+  font-size: clamp(28px, 4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  margin: 24px 0;
+}
+#sample[data-style="1"] {
+  background: #c4f078;
+  font-family: Impact, sans-serif;
+  text-transform: uppercase;
+  font-weight: 900;
+}
+#sample[data-style="2"] {
+  background: #ffe2bf;
+  color: #633320;
+  font-family: Georgia, serif;
+}
+#sample[data-style="3"] {
+  background: #070907;
+  color: #efd6ab;
+  font-family: "Instrument Serif", serif;
+}
+.pricing-scene .pack {
+  grid-column: 1/-1;
+  align-items: center;
+  justify-content: space-between;
+}
+.pricing-scene a {
+  color: #c4f078;
+  font-size: 16px;
+}
+.pricing-scene > div:hover {
+  box-shadow: 0 16px 34px #0006;
+}
+.page {
+  padding-bottom: 76px;
+}
+@media (max-width: 700px) {
+  .hero .opening-overlay {
+    padding: 12px 4px;
+    margin-bottom: 56px;
+  }
+  #ambience-toggle {
+    bottom: 12px;
+  }
+  .page .pricing-scene .pack {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+  .page .pricing-scene .pack > * {
+    margin: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (interpolate-size: allow-keywords) {
+    .story-faq details {
+      interpolate-size: allow-keywords;
+    }
+    .story-faq details::details-content {
+      height: 0;
+      overflow: clip;
+      transition:
+        height 0.28s,
+        content-visibility 0.28s allow-discrete;
+    }
+    .story-faq details[open]::details-content {
+      height: auto;
+    }
+  }
+}
+/* Use the building half of the existing social poster. */
+body:not(.scene-rendered) .page .hero {
+  background: #050c10;
+}
+body:not(.scene-rendered) .page .hero::before {
+  background: url(lobby.webp) right center / max(225%, 205svh) auto no-repeat;
+  inset: 0 0 0 auto;
+  width: min(100%, 96vh);
+  height: 100%;
+  opacity: 1;
+  mask-image: linear-gradient(to right, transparent, #000 32%);
+}
+@media (min-width: 901px) {
+  body:not(.scene-rendered) .static-opening {
+    align-items: flex-start;
+    left: 7vw;
+    inset-block: 15% 42%;
+  }
+  .static-opening strong {
+    font-size: 10vw;
+  }
+  body:not(.scene-rendered) .hero .opening-overlay {
+    position: absolute;
+    top: 60%;
+    left: 7vw;
+    width: 43vw;
+    text-align: left;
+    padding: 0;
+    background: none;
+  }
+}
+@media (max-width: 900px) {
+  body:not(.scene-rendered) .page .hero::before {
+    background-position: right 15%;
+    height: 75%;
+    background-size: max(225%, 145svh) auto;
+    mask-image: linear-gradient(#000 40%, transparent 97%);
+  }
+  .static-opening {
+    inset: 24% 0 30%;
+  }
+}
+html:not(.no-webgl) body:not(.scene-rendered) .static-opening:after {
+  content: "";
+  height: 2px;
+  width: 84px;
+  background: linear-gradient(90deg, #264342, #c4f078, #264342);
+  background-size: 200%;
+  animation: pulse-line 1s linear infinite;
+}
+@keyframes pulse-line {
+  to {
+    background-position: 200%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .static-opening:after {
+    display: none;
+  }
+}
+.no-webgl .showcase-preview {
+  display: none;
+}
+body[data-layout-footer="b"] .foot-brand {
+  display: block;
+}
+.page .pricing-scene strong {
+  font-size: clamp(32px, 3vw, 44px);
+}
+.page .pricing-scene small {
+  letter-spacing: 0.04em;
+  text-transform: none;
+  line-height: 1.45;
+}
+.page .pricing-scene > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page .pricing-scene .pack strong {
+  font-size: 28px;
+}
+.page .pricing-scene .pack {
+  padding-block: 12px;
+}
+.page .pricing-note {
+  background: #0b171c;
+  padding: 12px 0;
+}
+.page .story-services article p,
+.page .showcase-content p,
+.scene-active .page .portfolio-item p,
+.page .story-faq p,
+.page .desk-fields label,
+.page .foot a {
+  font-size: 16px;
+}
+.skip-link:not(:focus) {
+  clip-path: inset(100%);
+}
+#lift button {
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .page .pricing-scene .pack {
+    gap: 3px;
+  }
+}
