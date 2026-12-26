@@ -97,8 +97,13 @@ const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0', post: W
 
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
-  const webgl2 = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: LOW ? 'low-power' : 'high-performance' });
+  const webgl2 = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true, alpha: false, antialias: true, powerPreference: LOW ? 'low-power' : 'high-performance' });
   if (!webgl2) throw new Error('WebGL2 unavailable');
+  // Software rasterizers can block the main thread longer than the startup timer.
+  const debugInfo = webgl2.getExtension('WEBGL_debug_renderer_info');
+  if (debugInfo && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(webgl2.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL))) {
+    throw new Error('Using static opening on software WebGL');
+  }
   renderer = new THREE.WebGLRenderer({ canvas: canvas, context: webgl2, antialias: true, alpha: false, powerPreference: LOW ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
   /* updateStyle stays on: the stylesheet sizes the canvas at 100% of the
@@ -1455,6 +1460,16 @@ function frame(now) {
   updateWorld(dt);
   render();
   if (!revealed) {
+    // A failed shader can leave a blank canvas without throwing. Sample only
+    // at startup, before replacing the HTML opening and cancelling the watchdog.
+    const gl = renderer.getContext();
+    const pixel = new Uint8Array(4);
+    const visible = [.5, .25, .75].some(x => {
+      gl.readPixels(Math.floor(gl.drawingBufferWidth * x), Math.floor(gl.drawingBufferHeight / 2),
+        1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+      return Math.max(pixel[0], pixel[1], pixel[2]) > 3;
+    });
+    if (!visible || gl.isContextLost()) return fallback(new Error('Blank WebGL frame'));
     addAtriumDust();
     revealed = true;
     document.body.classList.add('scene-rendered', 'wordmark-live', 'wordmark-ready');
