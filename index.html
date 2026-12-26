@@ -1232,6 +1232,13 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
   @media(max-width:820px){.nav-links{position:absolute;top:var(--nav-h);left:0;right:0;bottom:auto;width:100%;padding:10px var(--pad);display:flex;flex-direction:row;flex-wrap:wrap;gap:8px 20px;transform:none;opacity:1;visibility:visible;pointer-events:auto;background:#05070a;border:0}.nav-links .nav-link{width:auto;padding:6px 0;border:0;font-size:12px}.nav-links .alt{display:none}.hero-top{padding-top:calc(var(--nav-h) + 92px)}}
 </style></noscript>
 <style>
+/* Static opening stays usable until the renderer proves it has a frame. */
+.static-opening{position:absolute;inset:10% 0 32%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;color:#fff;text-shadow:0 2px 16px #000}
+.static-opening strong{font:800 clamp(38px,min(15vw,22vh),210px)/1 system-ui,sans-serif;letter-spacing:-.05em}
+.static-opening nav{display:flex;gap:clamp(16px,4vw,44px);padding:12px 20px;background:#071018ea;border-radius:24px}
+.static-opening a{font:600 16px/1.4 system-ui,sans-serif;color:#e6f5d3}
+.scene-rendered .static-opening,body:not(.scene-rendered) #pre{display:none}
+@media(max-height:540px){.static-opening{position:static;margin:auto;gap:8px}.static-opening strong{font-size:min(12vw,14vh)}}
 /* Portfolio cover photos keep the existing frame treatment and add only a restrained image lift. */
 .showcase-frame .showcase-image{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;border-radius:7px;opacity:0;object-fit:cover;object-position:center;box-shadow:inset 0 0 0 1px rgba(196,240,120,.28),0 0 24px rgba(196,240,120,.12);transform:scale(1.001);transition:opacity .3s ease,transform .65s var(--ease-out)}
 .showcase-frame .showcase-image.is-loaded{opacity:1}
@@ -1267,6 +1274,10 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
 
 <!-- ============================================================ hero -->
 <section class="hero" id="hero" data-cam="0" aria-label="Revoltz">
+  <div class="static-opening">
+    <strong aria-hidden="true">REVOLTZ</strong>
+    <nav aria-label="Quick links"><a href="#portfolio">Work</a><a href="#eternity">Pricing</a><a href="#walkin">Contact</a></nav>
+  </div>
   <div class="opening-overlay">
     <h1 class="sr-only">Revoltz — QR menus, clinic booking, websites and AI tools for businesses.</h1>
     <p id="hero-tagline">QR menus for cafes. Online booking for clinics. Websites and AI tools for every business.</p>
@@ -1307,7 +1318,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
     <h2 id="story-title" class="display h-sec" data-rv="up">Welcome to the Revoltz building.</h2>
     <p class="story-lead" data-rv="up">Start in reception, meet the products on their floors, and finish at the rooftop.</p>
     <div class="story-services">
-      <article id="pathways" data-rv="up"><div class="press-inner"><h3>ClinicTap</h3><p>Early access at Rs 799/month per clinic. Patients can see services and fees, choose a doctor and time, and book ahead online from a booking link.</p><a class="arrowlink" href="https://wa.me/917709921427?text=Hi%2C%20I%27d%20like%20to%20see%20the%20ClinicTap%20demo." target="_blank" rel="noopener">Ask for a ClinicTap demo on WhatsApp <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></article>
+      <article id="pathways" data-rv="up"><div class="press-inner"><h3>ClinicTap</h3><p>Early access at Rs 799/month per clinic. Patients can see services and fees, choose a doctor and request a time online. Clinic staff confirm the slot.</p><a class="arrowlink" href="https://wa.me/917709921427?text=Hi%2C%20I%27d%20like%20to%20see%20the%20ClinicTap%20demo." target="_blank" rel="noopener">Ask for a ClinicTap demo on WhatsApp <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></article>
       <article id="lessons" data-rv="up"><div class="press-inner"><h3>Websites</h3><p>A website built around your business, with its own presence and a clear way for customers to reach you.</p><a class="arrowlink" href="#eternity">See website pricing ↓</a><details class="website-directions"><summary><span class="press-inner">Website design directions</span></summary><ul><li>Minimal editorial — Quiet type. Confident spacing.</li><li>Bold &amp; playful — A louder identity for a lively place.</li><li>Warm local business — Familiar, human and easy to use.</li><li>Dark premium — Atmosphere with a purpose.</li><li>Your own direction — Tell us what your customers need.</li></ul></details></div></article>
       <article id="ai-automation" data-rv="up"><h3>AI automation</h3><p>Tell us which tasks your team repeats every day — we build custom AI tools to handle them. Every project gets a custom quote.</p><a class="arrowlink" href="#walkin">Discuss a custom build <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></article>
     </div>
@@ -1336,11 +1347,11 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
   <div class="story-panel">
     <p class="chapter-label" data-rv="fade">Floor 02 / ClinicTap</p>
     <h2 id="steps-title" class="display h-sec" data-rv="up">Let patients book appointments online.</h2>
-    <p class="story-lead" data-rv="up">Patients can book ahead online after seeing services and fees, choosing a doctor and time, and receiving a booking confirmation. Staff can see the booked appointments in one place.</p>
+    <p class="story-lead" data-rv="up">Patients review services and fees, choose a doctor and request a time online. The clinic confirms the appointment after staff review the request.</p>
     <ol class="story-steps">
       <li data-rv="up"><h3>Reception and services</h3><p>Patients open the booking link and see services, fees and open times.</p></li>
       <li data-rv="up"><h3>Pick a doctor and time</h3><p>They choose the doctor and appointment slot that works for them.</p></li>
-      <li data-rv="up"><h3>Booking confirmation</h3><p>The appointment is confirmed, while the team sees the day in its dashboard.</p></li>
+      <li data-rv="up"><h3>Booking confirmation</h3><p>Clinic staff review the request and confirm the slot.</p></li>
     </ol>
     <a class="sales-button" href="https://clinictap.onrender.com/b/smilecare" target="_blank" rel="noopener" data-rv="up"><span class="press-inner">See it live — sample booking page <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></span></a>
     <p class="floor-status">Early access — Rs 799/month per clinic.</p>
@@ -1359,7 +1370,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="2">
       <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><img class="showcase-image" src="revoltz-assets/cover-previous-site.jpg" width="1672" height="941" alt="Cover view of Revoltz's previous website" loading="lazy" decoding="async" onload="this.classList.add('is-loaded')" onerror="this.hidden=true"><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the previous Revoltz website floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
-      <div class="showcase-content"><span class="status">previous Revoltz work</span><h3>Our previous website</h3><p>Revoltz's earlier website, built before this cinematic tour.</p><a href="https://revoltz.cc" target="_blank" rel="noopener" data-cursor>View our previous website <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
+      <div class="showcase-content"><span class="status">previous Revoltz work</span><h3>Our previous website</h3><p>Revoltz's earlier website, built before this cinematic tour.</p><a href="https://revoltz-agency.github.io/revoltz-legacy/" target="_blank" rel="noopener" data-cursor>View our previous website <svg class="cta-arrow" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 12.5l9-9m-6 0h6v6" stroke="currentColor" stroke-width="1.5"/></svg></a></div></div>
     </article>
     <article class="portfolio-item showcase" data-rv="up" data-view="1">
       <div class="press-inner"><div class="showcase-frame showcase-site" data-frame><span class="showcase-silhouette"></span><button class="showcase-preview" type="button" aria-label="Preview the future client website floor" aria-pressed="false"><span class="press-inner">Preview floor</span></button></div>
@@ -1402,7 +1413,7 @@ html.faq-enhanced .story-faq details[open]>p{max-height:none;opacity:1;overflow:
       <details><summary><span class="press-inner">How much does DineTap cost?</span></summary><p>Rs 999 per month, Rs 4,999 for 6 months, or Rs 8,999 per year. Zero commission on orders. Try it free for one month. No automatic charges.</p></details>
       <details><summary><span class="press-inner">Does DineTap charge commission?</span></summary><p>There is zero commission on orders. Try it free for one month, with no automatic charges.</p></details>
       <details><summary><span class="press-inner">What does DineTap include?</span></summary><p>A QR menu, ordering from a phone at the table, and an order ticket for the kitchen.</p></details>
-      <details><summary><span class="press-inner">What is ClinicTap?</span></summary><p>ClinicTap is in early access at Rs 799 per month per clinic. Patients can see services and fees, choose a doctor and time, and receive a booking confirmation; staff see the appointments.</p></details>
+      <details><summary><span class="press-inner">What is ClinicTap?</span></summary><p>ClinicTap is in early access at Rs 799 per month per clinic. Patients can see services and fees, choose a doctor and request a time. The clinic confirms the slot.</p></details>
       <details><summary><span class="press-inner">How much is a custom website?</span></summary><p>₹4,999 for a one-time build, with an optional ₹399/month care plan.</p></details>
     </div>
   </div>
@@ -1725,7 +1736,7 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
   const targetIds = new Set(['top','what-we-do','gate','portfolio','faq','walkin','eternity','pathways','lessons']);
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-  const makeScroller = () => !motion.matches && !touch && window.Lenis ? new window.Lenis({autoRaf:false,anchors:true,duration:1.08,lerp:0,smoothWheel:true,syncTouch:false,touchMultiplier:1}) : null;
+  const makeScroller = () => !document.documentElement.classList.contains('no-webgl') && !motion.matches && !touch && window.Lenis ? new window.Lenis({autoRaf:false,anchors:true,duration:1.08,lerp:0,smoothWheel:true,syncTouch:false,touchMultiplier:1}) : null;
   let scroller = makeScroller();
   window.__revoltzLenisRaf = time => scroller?.raf(time);
   motion.addEventListener('change', () => { scroller?.destroy(); scroller = makeScroller(); window.__revoltzLenisRaf = time => scroller?.raf(time); });
@@ -1753,13 +1764,17 @@ const AUDIT_API_BASE_URL = "https://revoltz-agencyos.onrender.com";
     }, 80)));
   };
   document.addEventListener('revoltz-rendered', settle, { once: true});
-  document.addEventListener('revoltz-static', settle, { once: true});
+  document.addEventListener('revoltz-static', () => {
+    scroller?.destroy();
+    scroller = null;
+    settle();
+  }, { once: true});
   if (document.documentElement.classList.contains('no-webgl')) settle();
   document.addEventListener('click', event => {
     const link = event.target.closest?.('a[href^="#"]');
     if (!link) return;
     const hash = link.getAttribute('href');
-    if (!targetIds.has(hash.slice(1))) return;
+    if (!ready || !targetIds.has(hash.slice(1))) return;
     event.preventDefault();
     pending = hash; pendingBehavior = ready ? 'smooth' : 'auto';
     history.pushState(null, '', hash);

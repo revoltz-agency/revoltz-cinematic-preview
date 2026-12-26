@@ -119,3 +119,23 @@ test('hash navigation uses Lenis, while browser history resets inertia', () => {
   events.get('hashchange')();
   assert.deepEqual(calls.slice(-2),[['reset'],['scroll',412,true]]);
 });
+
+test('the static opening survives black, clear-only and lost WebGL frames', () => {
+  const helper = scene.slice(scene.indexOf('function hasVisibleScene('), scene.indexOf('function frame(now)'));
+  const visible = vm.runInNewContext(helper + '; hasVisibleScene');
+  const gl = {
+    drawingBufferWidth: 800, drawingBufferHeight: 600,
+    isContextLost: () => false,
+    readPixels(x, y, w, h, format, type, out) { out.set([0, 0, 0, 255]); }
+  };
+  assert.equal(visible(gl), false);
+  gl.readPixels = (x, y, w, h, format, type, out) => out.set([7, 16, 24, 255]);
+  assert.equal(visible(gl), false);
+  gl.readPixels = (x, y, w, h, format, type, out) => out.set([x / 4, 80, 90, 255]);
+  assert.equal(visible(gl), true);
+  gl.isContextLost = () => true;
+  assert.equal(visible(gl), false);
+  assert.match(html, /class="static-opening">\s*<strong[^>]*>REVOLTZ<\/strong>\s*<nav/);
+  assert.doesNotMatch(html, /book ahead online|revoltz-ai\.github\.io\/revoltz-legacy/i);
+  assert.match(html, /Clinic staff confirm the slot/);
+});

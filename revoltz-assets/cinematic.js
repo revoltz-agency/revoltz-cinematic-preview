@@ -97,8 +97,13 @@ const PERF = { scale: 1, acc: 0, n: 0, locked: qs('adapt', '1') === '0', post: W
 
 function initGL() {
   if (qs('nogl', '0') !== '0' || !window.THREE) throw new Error('webgl disabled');
-  const webgl2 = canvas.getContext('webgl2', { alpha: false, antialias: true, powerPreference: LOW ? 'low-power' : 'high-performance' });
+  const webgl2 = canvas.getContext('webgl2', { failIfMajorPerformanceCaveat: true, alpha: false, antialias: true, powerPreference: LOW ? 'low-power' : 'high-performance' });
   if (!webgl2) throw new Error('WebGL2 unavailable');
+  // Software rasterizers can block the main thread longer than the startup timer.
+  const debugInfo = webgl2.getExtension('WEBGL_debug_renderer_info');
+  if (debugInfo && /swiftshader|llvmpipe|softpipe|software rasterizer/i.test(webgl2.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL))) {
+    throw new Error('Using static opening on software WebGL');
+  }
   renderer = new THREE.WebGLRenderer({ canvas: canvas, context: webgl2, antialias: true, alpha: false, powerPreference: LOW ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP));
   /* updateStyle stays on: the stylesheet sizes the canvas at 100% of the
@@ -1409,6 +1414,23 @@ function render() {
   }
 }
 
+// Check once before replacing the HTML opening. A clear-only frame is dark
+// blue, not necessarily black. Allow small differences from shader grain.
+function hasVisibleScene(gl) {
+  if (gl.isContextLost() || !gl.drawingBufferWidth || !gl.drawingBufferHeight) return false;
+  const pixel = new Uint8Array(4);
+  const center = new Uint8Array(4);
+  function sample(x, y, out) {
+    gl.readPixels(Math.floor(gl.drawingBufferWidth * x), Math.floor(gl.drawingBufferHeight * y),
+      1, 1, gl.RGBA, gl.UNSIGNED_BYTE, out);
+  }
+  sample(.5, .5, center);
+  return [[.25,.35], [.75,.65], [.5,.2], [.5,.8]].some(([x, y]) => {
+    sample(x, y, pixel);
+    return !gl.isContextLost() && [0, 1, 2].some(i => Math.abs(pixel[i] - center[i]) > 6);
+  });
+}
+
 function frame(now) {
   if (!running) return;
   applyResize();
@@ -1455,6 +1477,7 @@ function frame(now) {
   updateWorld(dt);
   render();
   if (!revealed) {
+    if (!hasVisibleScene(renderer.getContext())) return fallback(new Error('Blank WebGL frame'));
     addAtriumDust();
     revealed = true;
     document.body.classList.add('scene-rendered', 'wordmark-live', 'wordmark-ready');

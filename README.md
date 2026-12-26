@@ -1,5 +1,7 @@
 # Revoltz marketing site
 
+[Open the REVOLTZ preview](https://revoltz-agency.github.io/revoltz-cinematic-preview/). GitHub Pages uses the current repository owner in its URL.
+
 Serve this directory on a static host. GitHub Pages serves the public site from `main`. The opening paints a static local poster and wordmark first, then loads the bundled Three.js runtime and the cinematic scene. The original scene's lighting, interiors and chapter animation are adapted for an exterior tower shot and a scroll-driven camera.
 
 On mobile the renderer caps pixel ratio at 1.5 and uses fewer buildings, windows and atmosphere effects. Reduced motion, unavailable WebGL, script failure or context loss leaves the static page and all sections readable. Append `?nogl=1` to exercise the static path.
