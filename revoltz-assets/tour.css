@@ -93,16 +93,6 @@
 .hero .opening-scroll span {
   color: inherit;
 }
-.static-opening {
-  inset: 5% 0 36%;
-}
-.static-opening strong {
-  font-size: min(16vw, 16vh);
-}
-.static-opening nav {
-  padding-block: 3px;
-  border: 1px solid #556b6e;
-}
 #ambience-status:not([hidden]) {
   bottom: 14px;
   right: 10px;
@@ -262,50 +252,11 @@
     }
   }
 }
-/* Use the building half of the existing social poster. */
-body:not(.scene-rendered) .page .hero {
-  background: #050c10;
-}
-body:not(.scene-rendered) .page .hero::before {
-  background: url(lobby.webp) right center / max(225%, 205svh) auto no-repeat;
-  inset: 0 0 0 auto;
-  width: min(100%, 96vh);
-  height: 100%;
-  opacity: 1;
-  mask-image: linear-gradient(to right, transparent, #000 32%);
-}
-@media (min-width: 901px) {
-  body:not(.scene-rendered) .static-opening {
-    align-items: flex-start;
-    left: 7vw;
-    inset-block: 15% 42%;
-  }
-  .static-opening strong {
-    font-size: 10vw;
-  }
-  body:not(.scene-rendered) .hero .opening-overlay {
-    position: absolute;
-    top: 60%;
-    left: 7vw;
-    width: 43vw;
-    text-align: left;
-    padding: 0;
-    background: none;
-  }
-}
-@media (max-width: 900px) {
-  body:not(.scene-rendered) .page .hero::before {
-    background-position: right 15%;
-    height: 75%;
-    background-size: max(225%, 145svh) auto;
-    mask-image: linear-gradient(#000 40%, transparent 97%);
-  }
-  .static-opening {
-    inset: 24% 0 30%;
-  }
-}
 html:not(.no-webgl) body:not(.scene-rendered) .static-opening:after {
   content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
   height: 2px;
   width: 84px;
   background: linear-gradient(90deg, #264342, #c4f078, #264342);
@@ -367,5 +318,212 @@ body[data-layout-footer="b"] .foot-brand {
 @media (max-width: 700px) {
   .page .pricing-scene .pack {
     gap: 3px;
+  }
+}
+/* Keep the wordmark at device resolution above the adaptive WebGL pass. */
+.page #hero {
+  --edge: 6vw;
+  --copy: min(43vw, 700px);
+  position: relative;
+  height: 100svh;
+  min-height: 580px;
+  isolation: isolate;
+}
+.page #hero::before {
+  inset: 0;
+  height: 100%;
+  opacity: 1;
+  background:
+    linear-gradient(90deg, #030b13eb 0%, #03111b80 34%, transparent 61%),
+    linear-gradient(transparent 70%, #02080c8a);
+}
+body:not(.scene-rendered) .page #hero {
+  background: #071018 url(lobby.webp) 72% center/auto 100% no-repeat;
+}
+.page #hero::after {
+  display: none;
+}
+.page #hero .static-opening {
+  position: absolute;
+  display: block;
+  inset: 0;
+  pointer-events: none;
+}
+#hero .static-opening strong {
+  position: absolute;
+  left: var(--edge);
+  top: 34%;
+  font:
+    800 min(9.2vw, 150px)/1 "Onest",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.063em;
+  color: #f5f9f3;
+  text-shadow: 0 4px 28px #00101980;
+}
+#hero .static-opening nav {
+  pointer-events: auto;
+  position: absolute;
+  top: 4%;
+  left: var(--edge);
+  border: 1px solid #a9dbe342;
+  border-radius: 28px;
+  background: #04101b9c;
+  width: max-content;
+  white-space: nowrap;
+  gap: 24px;
+  padding: 2px 22px;
+}
+#hero nav a:hover {
+  color: #c4f078;
+}
+.page #hero .opening-overlay {
+  position: absolute;
+  top: calc(34% + min(10.4vw, 168px));
+  left: var(--edge);
+  width: var(--copy);
+  padding: 22px 24px 24px;
+  text-align: left;
+  background: linear-gradient(105deg, #06121bf2, #09181ee6);
+  border: 1px solid #9fd8dd3b;
+  box-shadow: 0 14px 44px #0003;
+  margin: 0;
+  border-radius: 20px;
+}
+#hero #hero-tagline {
+  font:
+    500 clamp(16px, 1.55vw, 24px)/1.42 "Onest",
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: #eef6f3;
+  margin: 0 0 20px;
+  max-width: 42ch;
+}
+.page #hero .opening-overlay a {
+  min-height: 48px;
+  border-radius: 30px;
+  vertical-align: middle;
+  padding: 0 22px;
+  font:
+    650 16px/1.1 "Onest",
+    system-ui,
+    sans-serif;
+  gap: 9px;
+}
+.hero-chat {
+  margin-left: 8px;
+  color: #f3fff8;
+  border: 1px solid #96b4ac;
+  background: #07131e;
+}
+.hero-chat:hover {
+  background: #203935;
+}
+#lift button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid #91af93;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  border-radius: 24px;
+  background: #06131bf5;
+  box-shadow: 0 6px 22px #0006;
+}
+#lift button:before {
+  font-size: 20px;
+  margin: 0;
+}
+#lift button:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border: solid #c4f078;
+  border-width: 2px 2px 0 0;
+  transform: rotate(-45deg);
+  margin: 4px 4px 0;
+}
+#lift button[aria-expanded="true"]:after {
+  transform: rotate(135deg);
+  margin-top: -3px;
+}
+@media (max-aspect-ratio: 11/10), (max-width: 900px) {
+  body:not(.scene-rendered) .page #hero {
+    background-image: url(lobby-mobile.webp);
+    background-size: clamp(45svh, 100%, 57svh) 100%;
+    background-position: top center;
+  }
+  .page #hero {
+    --edge: 4vw;
+    --copy: 92vw;
+  }
+  .page #hero::before {
+    background: linear-gradient(transparent 37%, #03111940 48%, #040b12ef 78%);
+  }
+  #hero .static-opening nav {
+    left: 50%;
+    transform: translateX(-50%);
+    top: 12px;
+    padding: 0 16px;
+    gap: 20px;
+  }
+  #hero .static-opening strong {
+    left: 0;
+    width: 100%;
+    text-align: center;
+    top: auto;
+    bottom: calc(252px + env(safe-area-inset-bottom));
+    font-size: min(19vw, 12svh);
+    text-shadow: 0 3px 20px #001017;
+  }
+  .page #hero .opening-overlay {
+    top: auto;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    padding: 17px 8px;
+    text-align: center;
+  }
+  #hero #hero-tagline {
+    font-size: 16px;
+    max-width: 31ch;
+    margin: 0 auto 16px;
+    text-wrap: balance;
+  }
+  .page #hero .opening-overlay a {
+    font-size: 15px;
+    padding: 0 13px;
+    gap: 6px;
+  }
+  .hero-chat {
+    margin-left: 3px;
+  }
+}
+@media (min-width: 901px) and (min-aspect-ratio: 11/10) and (max-width: 1050px) {
+  .page #hero .opening-overlay a {
+    padding-inline: 12px;
+  }
+}
+@media (max-width: 340px) {
+  .page #hero .opening-overlay a {
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+
+@media (min-aspect-ratio: 57/100) and (max-aspect-ratio: 11/10) {
+  body:not(.scene-rendered) .page #hero {
+    background-image:
+      linear-gradient(
+        90deg,
+        #071018 calc(50% - 28.5svh),
+        transparent calc(50% - 21svh),
+        transparent calc(50% + 21svh),
+        #071018 calc(50% + 28.5svh)
+      ),
+      url(lobby-mobile.webp);
+    background-size:
+      100% 100%,
+      57svh 100%;
   }
 }

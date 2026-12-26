@@ -18,6 +18,27 @@ async function run() {
       });
       await p.goto(process.env.TOUR_URL || "http://localhost:3000");
       await p.waitForTimeout(400);
+      const chat = p.locator("#hero .hero-chat");
+      const url = new URL(await chat.getAttribute("href"));
+      assert.equal(url.origin, "https://wa.me");
+      assert(url.searchParams.get("text").includes("Revoltz"));
+      const work = await p.locator("#hero .opening-scroll").boundingBox();
+      const secondary = await chat.boundingBox();
+      const mark = await p.locator("#hero strong").boundingBox();
+      const panel = await p.locator("#hero .opening-overlay").boundingBox();
+      const lift = await p.locator("#lift button").boundingBox();
+      assert(mark.y + mark.height <= panel.y);
+      assert(work.x + work.width <= secondary.x);
+      assert(secondary.y + secondary.height < lift.y);
+      assert(lift.y + lift.height <= p.viewportSize().height);
+      assert.match(await p.innerText(".pricing-scene"), /FREE[\s\S]*499/);
+      assert.match(await p.innerText(".pricing-scene"), /799/);
+      assert.equal(
+        await p
+          .locator(".pricing-scene a[href^='https://pack.revoltz.cc']")
+          .count(),
+        1,
+      );
       assert.deepEqual(
         await p.evaluate(() => [
           document.documentElement.scrollWidth,

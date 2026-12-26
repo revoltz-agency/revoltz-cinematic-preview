@@ -201,68 +201,190 @@ function disposeAtriumDust() {
   WORLD.dust = null;
 }
 
-function buildWordmark() {
-  /* The word is set to the frame width, so a short word is a *taller* word.
-     Four letters at the old tracking put a 400-pixel cap height across the
-     scene; the letters are spaced out instead, which keeps the type edge to
-     edge while the caps come back down to the height of the headline block. */
-  const SZ = 320, TRACK = .055, PAD = 26;
-  const m = cvs(4, 4).getContext('2d');
-  m.font = '600 ' + SZ + 'px Onest, sans-serif';
-  m.textBaseline = 'alphabetic'; m.textAlign = 'left';
-  const word = 'REVOLTZ', gl = [];
-  let pen = 0, ascMax = 0, descMax = 0, xMin = 1e9, xMax = -1e9;
-  for (const ch of word) {
-    const t = m.measureText(ch);
-    const g = { ch: ch, adv: t.width, asc: t.actualBoundingBoxAscent, desc: t.actualBoundingBoxDescent,
-                l: t.actualBoundingBoxLeft, r: t.actualBoundingBoxRight, pen: pen };
-    gl.push(g);
-    ascMax = Math.max(ascMax, g.asc); descMax = Math.max(descMax, g.desc);
-    xMin = Math.min(xMin, pen - g.l); xMax = Math.max(xMax, pen + g.r);
-    pen += t.width + TRACK * SZ;
+// Night sky in screen space, regenerated only when the viewport changes.
+function nightSky() {
+  const w = Math.round(Math.min(1600, vpW() * 2, 2048 * vpW()/vpH())),
+    h = Math.round((w * vpH()) / vpW());
+  if (scene.background?.image?.width === w && scene.background.image.height === h) return;
+  const c = cvs(w, h),
+    g = c.getContext("2d"),
+    rnd = mulberry32(46);
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.72);
+  sky.addColorStop(0, "#03101e");
+  sky.addColorStop(0.55, "#11445b");
+  sky.addColorStop(1, "#6b8e92");
+  g.fillStyle = sky;
+  g.fillRect(0, 0, w, h);
+  for (let i = 0; i < w * 0.19; i++) {
+    g.fillStyle = "rgba(210,244,255," + (0.15 + rnd() * 0.68) + ")";
+    const s = 0.55 + rnd() * 1.65;
+    g.fillRect(rnd() * w, rnd() * h * 0.47, s, s);
   }
-  const group = new THREE.Group();
-  WORD.glyphs = [];
-  gl.forEach((g, i) => {
-    const cw = Math.ceil(g.l + g.r) + PAD * 2, chh = Math.ceil(g.asc + g.desc) + PAD * 2;
-    const c = cvs(cw, chh), x = c.getContext('2d');
-    x.font = '600 ' + SZ + 'px Onest, sans-serif';
-    x.textBaseline = 'alphabetic'; x.textAlign = 'left';
-    /* the vertical wash is baked per glyph so the whole word shares one ramp */
-    const gy0 = PAD + g.asc - ascMax, gy1 = PAD + g.asc + descMax * .4;
-    const grad = x.createLinearGradient(0, gy0, 0, gy1);
-    grad.addColorStop(0, '#f3fff1');
-    grad.addColorStop(.42, '#d3ead8');
-    grad.addColorStop(.68, '#acc4ae');
-    grad.addColorStop(1, '#5d866d');
-    x.fillStyle = grad;
-    x.fillText(g.ch, PAD + g.l, PAD + g.asc);
-
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(cw, chh),
-      new THREE.MeshBasicMaterial({ map: tx(c, { aniso: 16 }), transparent: true,
-        depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false, opacity: 1 }));
-    mesh.position.set(g.pen + (g.r - g.l) / 2, (g.asc - g.desc) / 2 + (PAD - PAD) , 0);
-    mesh.position.y = (g.asc - g.desc) / 2;
-    mesh.renderOrder = 12;
-    mesh.layers.set(2);
-    const depth = new THREE.Mesh(mesh.geometry, mesh.material.clone());
-    depth.material.color.set('#42664f');
-    depth.position.set(5, -6, -19);
-    depth.renderOrder = 11;
-    depth.layers.set(2);
-    mesh.add(depth);
-    mesh.userData.depth = depth;
-    mesh.frustumCulled = false;
-    mesh.userData.baseY = mesh.position.y;
-    group.add(mesh);
-    WORD.glyphs.push(mesh);
-  });
-  scene.add(group);
-  WORD.group = group;
-  WORD.ink = { xMin: xMin, xMax: xMax, cx: (xMin + xMax) / 2, w: xMax - xMin, asc: ascMax };
+  const x = w * (w / h > 1.1 ? 0.495 : 0.095),
+    y = h * 0.134,
+    r = Math.min(w, h) * 0.018;
+  const halo = g.createRadialGradient(x, y, r, x, y, r * 8);
+  halo.addColorStop(0, "#c0fcffa8");
+  halo.addColorStop(0.24, "#5ac4e443");
+  halo.addColorStop(1, "#499ad300");
+  g.fillStyle = halo;
+  g.fillRect(0, 0, w, h);
+  g.fillStyle = "#e4ffff";
+  g.beginPath();
+  g.arc(x, y, r, 0, TAU);
+  g.fill();
+  scene.background?.dispose?.();
+  scene.background = tx(c);
 }
-const WORD = { glyphs: [], group: null, ink: null, reveal: 0 };
 
+// Street-facing office bays sit just behind the glass. The tour takes over
+// before the camera crosses the lobby threshold.
+function buildNightFront(tower) {
+  const exterior = new THREE.Group();
+  WORLD.exterior = exterior;
+  tower.add(exterior);
+  const batch = boxBatches(exterior);
+  const ink = new THREE.MeshBasicMaterial({ color: 0x061117, fog: false });
+  const edge = new THREE.MeshBasicMaterial({ color: 0x80dedb, fog: false });
+  const lamp = new THREE.MeshBasicMaterial({
+    color: hdr(2.1, 1.28, 0.55),
+    fog: false,
+  });
+  const rnd = mulberry32(762);
+  const c = cvs(1024, 1536),
+    g = c.getContext("2d");
+  for (let i = 0; i < 7; i++) {
+    const y = i * 219;
+    for (let j = 0; j < 5; j++) {
+      const x = j * 205,
+        lit = rnd() > 0.34 && i !== 2;
+      const glow = g.createRadialGradient(
+        x + 99,
+        y + 47,
+        4,
+        x + 99,
+        y + 80,
+        175,
+      );
+      glow.addColorStop(0, lit ? "#ffdf9f" : "#6ec6cc");
+      glow.addColorStop(0.58, lit ? "#ba6832" : "#1c5562");
+      glow.addColorStop(1, "#07131b");
+      g.fillStyle = (i+j*3)%7 === 1 ? "#0b2027" : glow;
+      g.fillRect(x, y, 205, 220);
+      g.fillStyle = "#0c191e7a";
+      g.fillRect(x, y, 205, 23);
+      g.fillRect(x, y + 182, 205, 38);
+      for (let n = 0; n < 4; n++) g.fillRect(x + 12 + n * 46, y + 26, 2, 163);
+      g.fillStyle = "#06151c";
+      g.fillRect(x, y, 6, 220);
+      if (rnd() > 0.5) {
+        for (let n = 0; n < 10; n++) g.fillRect(x, y + n * 7, 205, 3);
+      }
+    }
+  }
+  const panel = new THREE.MeshBasicMaterial({
+    map: tx(c),
+    fog: false,
+    toneMapped: false,
+  });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(27, 44.8), panel);
+  wall.position.set(0, 22.4, -24.7);
+  exterior.add(wall);
+  const side = new THREE.Mesh(new THREE.PlaneGeometry(22, 44.8), panel);
+  side.rotation.y = Math.PI / 2;
+  side.position.set(13.36, 22.4, -32.25);
+  exterior.add(side);
+  // Faint diagonal highlights sit on the outer pane, in front of the desks.
+  const glass = cvs(256,512);
+  const brush = glass.getContext("2d");
+  const streak = brush.createLinearGradient(0,0,256,80);
+  for (const [stop,alpha] of [[0,0],[.28,.02],[.29,.17],[.5,.02],[.54,.16],[.55,0],[.75,0],[.96,.12],[1,0]]) {
+    streak.addColorStop(stop,"rgba(173,242,255,"+alpha+")");
+  }
+  brush.fillStyle = streak;
+  brush.fillRect(0,0,256,512);
+  const sheen = new THREE.Mesh(new THREE.PlaneGeometry(27,44.8), new THREE.MeshBasicMaterial({
+    map:tx(glass),transparent:true,fog:false,depthWrite:false
+  }));
+  sheen.position.set(0,22.4,-20.89);
+  sheen.renderOrder=2;
+  exterior.add(sheen);
+  const heads = new THREE.InstancedMesh(
+    new THREE.SphereGeometry(1, 10, 8),
+    ink,
+    35,
+  );
+  const pose = new THREE.Object3D();
+  let count = 0;
+  for (let i = 0; i < 7; i++) {
+    const y = FLOOR_HEIGHT * i;
+    batch.add(ink, 27.4, 0.65, 0.28, 0, y + 0.13, -20.88);
+    batch.add(edge, 27.4, 0.073, 0.1, 0, y + 0.45, -20.69);
+    for (let j = 0; j < 5; j++) {
+      const x = -10.8 + j * 5.4;
+      if (rnd() > 0.22) batch.add(lamp, 3.8, 0.092, 0.18, x, y + 5.45, -22);
+      if (i === 1 || i === 4 || (i+j)%4===0) {
+        // Pendant lights and small cafe tables between the work bays.
+        const drop = 1.25 + rnd()*.9;
+        batch.add(ink,.055,drop,.08,x,y+6-drop/2,-22.4);
+        batch.add(lamp,1.05,.25,.5,x,y+6-drop,-22.4);
+        batch.add(ink,2.6,.16,1,x,y+1.4,-22.6);
+        batch.add(ink,.24,1.35,.3,x,y+.7,-22.6);
+        for(const dx of [-1.58,1.58]){
+          batch.add(ink,.62,.84,.48,x+dx,y+.59,-22.65);
+          batch.add(ink,.12,1.58,.48,x+dx*1.14,y+.93,-22.65);
+        }
+        continue;
+      }
+      batch.add(ink, 4, 0.19, 0.9, x, y + 1.52, -22.2);
+      for (const dx of [-1.7, 1.7])
+        batch.add(ink, 0.12, 1.5, 0.5, x + dx, y + 0.75, -22.2);
+      batch.add(ink, 1.14, 0.79, 0.12, x + 0.55, y + 2.15, -22.36);
+      batch.add(ink, 0.12, 0.46, 0.15, x + 0.55, y + 1.74, -22.36);
+      if (rnd() < 0.48) {
+        const px = x - 1.28,
+          py = y + (rnd() > 0.55 ? 3.25 : 2.63);
+        pose.position.set(px, py, -22.9);
+        pose.scale.set(0.29, 0.37, 0.3);
+        pose.updateMatrix();
+        heads.setMatrixAt(count++, pose.matrix);
+        batch.add(ink, 0.8, 1.34, 0.44, px, py - 0.95, -22.9);
+        batch.add(ink, 0.25, 0.91, 0.27, px + 0.46, py - 0.95, -22.84);
+        batch.add(ink, 0.7, 1.38, 0.46, px, y + 0.75, -22.9);
+      }
+    }
+  }
+  heads.count = count;
+  exterior.add(heads);
+  for (const x of [-13.63, 13.63])
+    batch.add(edge, 0.12, 45, 0.1, x, 22.5, -20.81);
+  batch.add(edge, 27.4, 0.12, 0.2, 0, 45.2, -20.8);
+  batch.finish();
+  // Broken bands of reflected window light on wet asphalt.
+  const road = cvs(1024, 512),
+    ctx = road.getContext("2d");
+  for (let i = 0; i < 6800; i++) {
+    const x = rnd() * 1024,
+      y = rnd() * 512;
+    ctx.fillStyle = Math.sin(x * 0.031) > 0 ? "#ffac55" : "#52ccdd";
+    ctx.globalAlpha =
+      rnd() * 0.64 * (1 - y / 512) * Math.pow(Math.sin(x * 0.019), 2);
+    ctx.fillRect(x, y, rnd() * 48, 1 + rnd() * 4);
+  }
+  const reflection = new THREE.Mesh(
+    new THREE.PlaneGeometry(62, 46),
+    new THREE.MeshBasicMaterial({
+      map: tx(road),
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
+  reflection.rotation.x = -Math.PI / 2;
+  reflection.position.set(3, 0.155, 6);
+  exterior.add(reflection);
+  exterior.children.forEach(mesh => { mesh.userData.glass = mesh.material.transparent; });
+}
 /* --------------------------------------------------------- atmospherics */
 const WISP_D = 3.4;
 const WISP = { list: [], i: 0, acc: 0, ex: 0, ey: 0, lx: 0, ly: 0, idle: 0, seen: false };
@@ -614,7 +736,7 @@ const FLOOR_HEIGHT = 6.4;
 const SHAFT_X = -9.7;
 const SHAFT_Z = -25.2;
 const CAM = [
-  { p: [29, 18, 55], t: [0, 22, -31], fov: 39 },
+  { p: [29, 18, 55], t: [0, 22, -31], fov: 40 },
   ...FLOOR_NAMES.map((_, index) => {
     const y = index * FLOOR_HEIGHT;
     return { p: [-5.45, y + 2.45, -25.6], t: [4.2, y + 2.18, -36.4], fov: 62 };
@@ -626,14 +748,14 @@ document.getElementById("hero").addEventListener("touchmove", ({touches:[point]}
   RIG.tmx = 2 * point.clientX / vpW() - 1;
   RIG.tmy = 1 - 2 * point.clientY / vpH();
 }, {passive:true});
-let tmpCam, entrancePath, entranceLook;
+let entrancePath, entranceLook;
 const _p = new THREE.Vector3(), _t = new THREE.Vector3(), _d = new THREE.Vector3();
 const floorPoint = new THREE.Vector3();
 function buildRig() {
   const path = points => new THREE.CatmullRomCurve3(points.map(point => new THREE.Vector3(...point)));
   entrancePath = path([CAM[0].p,[10,11,15],[-6,4.3,-9],[SHAFT_X,2.55,-18],[SHAFT_X,2.45,SHAFT_Z],CAM[1].p]);
   entranceLook = path([CAM[0].t,[-2,13,-29],[-8,4.9,-28],[-8,2.6,-32],[-3.4,2.3,-36],CAM[1].t]);
-  tmpCam = new THREE.PerspectiveCamera(CAM[0].fov, vpW() / vpH(), .2, 220);
+
   camera.layers.enable(2);
 }
 function applyCamera() {
@@ -644,7 +766,7 @@ function applyCamera() {
     const approach = smooth(0, 1, progress);
     entrancePath.getPoint(approach, _p);
     entranceLook.getPoint(approach, _t);
-    fov = lerp(CAM[0].fov + mobile * 9, CAM[1].fov + mobile * 8, smooth(.52, .98, progress));
+    fov = lerp(CAM[0].fov + mobile * 17, CAM[1].fov + mobile * 8, smooth(.52, .98, progress));
     _d.subVectors(_p, _t).normalize();
     _p.addScaledVector(_d, mobile * 8 * (1 - smooth(.08, .56, progress)));
     _p.z += (1 - RIG.intro) * 3.8 * (1 - approach);
@@ -681,6 +803,10 @@ function applyCamera() {
   _t.x -= RIG.mx * drift * .27;
   camera.position.copy(_p);
   camera.lookAt(_t);
+  const opening = 1 - smooth(0, .56, progress);
+  const wide = vpW() > 900 && vpW() / vpH() > 1.1;
+  if (opening) camera.setViewOffset(vpW(),vpH(),wide ? -vpW()*.216*opening : 0, wide ? vpH()*.017*opening : vpH()*.148*opening,vpW(),vpH());
+  else if (camera.view?.enabled) camera.clearViewOffset();
   if (Math.abs(camera.fov - fov) > 1e-4) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
 
@@ -714,30 +840,6 @@ function progressFor(y) {
 }
 
 /* ============================================ 10 · the wordmark layout */
-function layoutWord() {
-  if (!WORD.group) return;
-  const opening = CAM[0];
-  const mobile = clamp((1.55 - vpW() / vpH()) / 1.05, 0, 1);
-  tmpCam.fov = opening.fov + mobile * 9;
-  tmpCam.aspect = vpW() / vpH();
-  tmpCam.position.set(...opening.p);
-  const target = new THREE.Vector3(...opening.t);
-  tmpCam.position.addScaledVector(new THREE.Vector3().subVectors(tmpCam.position,target).normalize(),mobile * 8);
-  tmpCam.lookAt(target);
-  tmpCam.updateProjectionMatrix();
-  tmpCam.updateMatrixWorld(true);
-  // Set the lettering once in world space; the approach camera moves past it.
-  const distance = 50;
-  const height = Math.tan(THREE.MathUtils.degToRad(tmpCam.fov/2)) * distance;
-  const width = height * tmpCam.aspect;
-  const scale = width * 2 * (mobile > .25 ? .74 : .69) / WORD.ink.w;
-  const baseline = new THREE.Vector3(-WORD.ink.cx*scale,-height * clamp(.72 - 430 / vpH(), -.1, .28),-distance);
-  baseline.x -= width * mobile * .035;
-  WORD.group.scale.setScalar(scale);
-  WORD.group.quaternion.copy(tmpCam.quaternion);
-  WORD.group.position.copy(tmpCam.localToWorld(baseline));
-}
-
 /* =================================================== 11 · page wiring */
 const $  = s => document.querySelector(s);
 const $$ = s => [].slice.call(document.querySelectorAll(s));
@@ -1280,7 +1382,7 @@ function resize() {
   if (PERF.shadows && WORLD.key) WORLD.key.shadow.needsUpdate = true;
   if (WORLD.embers) WORLD.embers.material.uniforms.uSize.value = h * renderer.getPixelRatio() * .5;
   if (WISP.mesh) WISP.mesh.material.uniforms.uPx.value = h * renderer.getPixelRatio();
-  layoutWord();
+  nightSky();
   measure();
 }
 function scheduleResize() { resizePending = true; }
@@ -1343,7 +1445,7 @@ function updateWorld(dt) {
       motion.phase = phase;
     }
   });
-  WORLD.towerSign.material.opacity = REDUCE ? .98 : .90 + .09*Math.sin(clock*1.1) + .018*Math.sin(clock*6);
+  WORLD.towerSign.material.opacity = 1;
   WORLD.towerSign.scale.y = REDUCE ? 1 : 1 + .008 * Math.sin(clock * 1.1);
   const arrived = Math.min(SECS.length - 1, Math.floor(RIG.smooth + .12));
   if (arrived !== activeFloorIndicator) syncFloorIndicator(arrived);
@@ -1357,18 +1459,18 @@ function updateWorld(dt) {
     h.quaternion.copy(camera.quaternion);
   });
 
-  if (WORD.group) {
-    const exit = smooth(.055,.48,RIG.smooth);
-    WORD.glyphs.forEach((glyph,index) => {
-      const enter = easeOut(clamp((WORD.reveal - index*.086)/.54,0,1));
-      glyph.position.y = glyph.userData.baseY - (1-enter)*WORD.ink.asc*.40 + exit*(12+index*4);
-      glyph.position.z = -exit*(55+index*11);
-      glyph.rotation.y = (index-3) * exit * .034;
-      glyph.material.opacity = enter*(1-exit);
-      glyph.userData.depth.material.opacity = glyph.material.opacity*.75;
-      glyph.visible = glyph.material.opacity>.004;
+  WORLD.exterior.visible = RIG.smooth < .42;
+  if (WORLD.exterior.visible) {
+    const opacity = 1 - smooth(.23,.42,RIG.smooth);
+    WORLD.exterior.children.forEach(mesh => {
+      if (mesh.material.transparent !== (opacity < 1 || mesh.userData.glass)) {
+        mesh.material.transparent = opacity < 1 || mesh.userData.glass;
+        mesh.material.needsUpdate = true;
+      }
+      mesh.material.opacity = opacity;
     });
   }
+  WORLD.fixtureHalos.forEach(halo => { halo.visible = !WORLD.exterior.visible; });
   updateWisps(dt);
   if (CARDS.length) CARDS.forEach(C => { const u = C.cam.userData; u.push = damp(u.push, u.want, 3.4, dt); });
 }
@@ -1443,7 +1545,6 @@ function frame(now) {
   if (INTRO.t0) {
     const el = (now - INTRO.t0) / 1000;
     RIG.intro = sat(el / 2.4);
-    WORD.reveal = Math.min(1.2, .12 + el / 1.05);
   }
 
   window.__revoltzLenisRaf?.(now);
@@ -1491,7 +1592,7 @@ function cityText(text, w, h, color, size = 92) {
   const c = cvs(1024, 256), x = c.getContext('2d');
   x.clearRect(0, 0, 1024, 256);
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '700 ' + size + 'px Onest, sans-serif';
-  x.fillStyle = color; x.shadowColor = color; x.shadowBlur = 28;
+  x.fillStyle = color; x.shadowColor = color; x.shadowBlur = 7;
   x.fillText(text, 512, 124, 970);
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tx(c), transparent: true, depthWrite: false, toneMapped: false }));
 }
@@ -1523,14 +1624,18 @@ function buildCityStreet() {
   for (let i = -4; i <= 4; i++) street.add(CITY_M.cream, .13, .015, 1.8, i * 5.0, .02, 4);
   // Narrow shopfronts, sign bands and irregular balconies give the street a local scale.
   const rnd = mulberry32(98);
+  const dim = new THREE.MeshBasicMaterial({color:0x07121a,fog:false});
+  const distant = new THREE.MeshBasicMaterial({color:0x102b39,fog:false});
+  const gold = new THREE.MeshBasicMaterial({color:0x985b31,fog:false});
+  const blue = new THREE.MeshBasicMaterial({color:0x255169,fog:false});
   for (const side of [-1, 1]) for (let i = 0; i < (LOW ? 2 : 5); i++) {
     const x = side * (20 + i * 10), z = -28 - (i % 2) * 10;
-    const h = 10 + rnd() * 17;
-    const facade = i%3 === 0 ? CITY_M.steel : (i%3 === 1 ? CITY_M.concrete : CITY_M.blue);
-    street.add(facade, 8.5, h, 10, x, h/2, z);
+    const h = 7 + rnd() * 13;
+
+    street.add(dim, 8.5, h, 10, x, h/2, z);
     street.add(CITY_M.steel, 8.05, .16, 9.55, x, h + .08, z);
-    for (let y = 2.5; y < h-1; y += 3.5) for (let dx of [-2.4, 0, 2.4]) {
-      if (rnd() > .27) street.add(rnd()>.55 ? CITY_M.amber : CITY_M.screen,1.35,1.65,.045,x+dx,y,z+5.02);
+    for (let y = 2.5; y < h-1; y += 2.2) for (let dx of [-2.4, 0, 2.4]) {
+      if (rnd() > .27) street.add(rnd()>.55 ? gold : blue,.9,.46,.1,x+dx,y,z+5.12);
     }
     street.add(CITY_M.steel, 8.7, .18, .55, x, 3.6, z+5.35);
   }
@@ -1539,9 +1644,12 @@ function buildCityStreet() {
   for (let i = 0; i < skyline; i++) {
     const x = (i - skyline / 2) * (LOW ? 12 : 6.2), h = 7 + rnd()*25;
     const z = -68-rnd()*12;
-    street.add(i%3 === 0 ? CITY_M.blue : CITY_M.concrete, 5.2, h, 7, x, h/2, z);
-    for (let y=3; y<h-2; y+=4) if (rnd()>.35)
-      street.add(rnd()>.5 ? CITY_M.amber : CITY_M.screen,2.6,.8,.045,x,y,z+3.51);
+    street.add(distant, 5.2, h, 7, x, h/2, z);
+    for (let y=2; y<h-1; y+=1.8) {
+      for (const dx of [-1.55,0,1.55]) {
+        if (rnd()>.52) street.add(rnd()>.8 ? gold : blue,.75,.47,.06,x+dx,y,z+3.54);
+      }
+    }
   }
   street.finish();
 }
@@ -1688,9 +1796,9 @@ function buildCityBuilding() {
   const stone = cityMat(0x34494f,.71,.12);
   const threshold = cityMat(0x584a41,.67,.17);
   const facade = new THREE.MeshStandardMaterial({
-    color:0x7db4bb, emissive:0x285862, emissiveIntensity:.92,
-    envMap:WORLD.facadeEnvironment.texture, envMapIntensity:.92,
-    roughness:.34, metalness:.34, transparent:true, opacity:.56, depthWrite:true
+    color:0x15435a, emissive:0x052431, emissiveIntensity:.25,
+    envMap:WORLD.facadeEnvironment.texture, envMapIntensity:.48,
+    roughness:.16, metalness:.64, transparent:true, opacity:.14, fog:false, depthWrite:true
   });
   const totalHeight = FLOOR_HEIGHT * FLOOR_NAMES.length;
   const grain = cvs(LOW ? 128 : 256, LOW ? 128 : 256);
@@ -1737,9 +1845,12 @@ function buildCityBuilding() {
   }
   frame.add(stone,28,.48,depth+.8,0,totalHeight+.05,middle);
   frame.add(frameLight,27.7,.11,.22,0,totalHeight+.35,front);
-  frame.add(new THREE.MeshBasicMaterial({color:0x0b2228}),15.2,2.44,.28,0,totalHeight-1.52,front+.36);
-  const sign = cityText('REVOLTZ', 15.0, 3.0, '#efffc5', 182);
+  frame.add(new THREE.MeshBasicMaterial({color:0x03141b,fog:false}),18.2,3.04,.28,0,totalHeight-1.52,front+.36);
+  const sign = cityText('REVOLTZ', 17.5, 3.5, '#efffc5', 205);
   sign.position.set(0,totalHeight-1.46,front+.55);
+  buildNightFront(tower);
+  sign.material.fog = false;
+  sign.renderOrder = 3;
   WORLD.towerSign = sign;
   tower.add(sign);
   frame.finish();
@@ -2088,7 +2199,7 @@ const JOBS = [
   ['Raising Revoltz', () => buildCityBuilding()],
   ['Adding atmosphere', () => buildAtmosphereEffects()],
   ['Entering the building', () => buildWalkInFigure()],
-  ['Filling the air', () => { buildWordmark(); if (!LOW) { buildCityAtmosphere(); buildWisps(); } }],
+  ['Filling the air', () => { nightSky(); if (!LOW) { buildCityAtmosphere(); buildWisps(); } }],
   ['Finishing the frame', () => {
     initPost();
     if (cardEffects) buildCards();
@@ -2231,9 +2342,8 @@ function start() {
   tPrev = performance.now();
   INTRO.t0 = shot === null ? tPrev : 0;
   RIG.intro = shot === null ? 0 : 1;
-  WORD.reveal = shot === null ? .12 : 1.2;
   queue();
-  window.__revoltz = { RIG: RIG, WORLD: WORLD, WORD: WORD, CAM: CAM, POST: POST, renderer: renderer, scene: scene, camera: camera, anchors: () => anchors };
+  window.__revoltz = { RIG: RIG, WORLD: WORLD, CAM: CAM, POST: POST, renderer: renderer, scene: scene, camera: camera, anchors: () => anchors };
 }
 
 window.__revoltzFallback = fallback;

@@ -14,4 +14,4 @@ The repository-authored `assets/preview.jpg` and `assets/preview.webm` document 
 
 - Motion 15.0.3, MIT, https://github.com/motiondivision/motion. Local ESM bundle of the animate export from motion/mini. Notices for Motion, Framer Motion, motion-dom and motion-utils are in revoltz-assets/MOTION-LICENSE.txt.
 - Existing Three.js, MIT, https://github.com/mrdoob/three.js (notice in three.min.js). Existing Lenis, MIT, https://github.com/darkroomengineering/lenis (LENIS-LICENSE.txt).
-- The fallback uses lobby.webp, a WebP compression of the repository's existing Revoltz og-image.jpg, cropped in CSS. No new third-party photography, fonts, audio or icons.
+- lobby.webp and lobby-mobile.webp are locally rendered stills of this repository’s MIT-licensed Three.js scene. No external sky, building, window or figure assets were added.
